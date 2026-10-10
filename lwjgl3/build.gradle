@@ -1,0 +1,33 @@
+// lwjgl3 模块：Windows 桌面端启动入口。
+// 依据 LibGDX 标准工程结构，assets/ 位于工程根目录，同时作为运行工作目录与打包资源。
+
+plugins {
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
+    }
+}
+
+sourceSets.main.resources.srcDirs += [rootProject.file('assets').path]
+
+application {
+    mainClass = 'game.lwjgl3.Lwjgl3Launcher'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('run') {
+    // Gdx.files.internal 从工作目录解析资源，保持与运行时一致。
+    workingDir = rootProject.file('assets').path
+}

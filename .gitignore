@@ -1,0 +1,23 @@
+# Gradle 构建产物与缓存
+.gradle/
+build/
+out/
+
+# IDE 工程文件
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# 操作系统临时文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 运行期本地产物
+*.log
+saves/

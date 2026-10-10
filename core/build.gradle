@@ -1,0 +1,36 @@
+// core 模块：游戏规则、状态管理、界面与核心服务。
+// 依据 ARCHITECTURE.md，第一版不拆分更多 Gradle 子模块，模块边界通过 Java 包体现。
+
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
+    }
+}
+
+// 让测试类路径能够看到工程根目录下的真实 assets/，
+// 以便测试直接校验随包发布的配置数据（不写入 main 产物）。
+sourceSets.test.resources.srcDirs += [rootProject.file('assets').path]
+
+dependencies {
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+
+    testImplementation platform("org.junit:junit-bom:$junitVersion")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}

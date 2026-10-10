@@ -1,0 +1,19 @@
+// 根构建脚本：统一锁定工程版本、依赖仓库与第三方库版本。
+// 具体模块的编译与运行配置见 core/build.gradle 与 lwjgl3/build.gradle。
+
+allprojects {
+    group = 'game'
+    version = '0.1.0'
+
+    repositories {
+        // 仅使用 Maven Central，未引入任何私有仓库或快照依赖。
+        mavenCentral()
+    }
+}
+
+ext {
+    // 版本选择理由记录在 README.md「技术选型」一节。
+    gdxVersion = '1.13.5'
+    junitVersion = '5.14.4'
+    javaLanguageVersion = 17
+}

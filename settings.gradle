@@ -1,0 +1,8 @@
+// TRPGCardGame《最后一班钟声》Gradle 多模块工程
+// core：游戏规则、界面与核心服务；lwjgl3：Windows 桌面端启动模块。
+// 模块结构依据 ARCHITECTURE.md「二、技术栈与项目模块」与「三、目录结构」。
+
+rootProject.name = 'TRPGCardGame'
+
+include 'core'
+include 'lwjgl3'
