@@ -73,7 +73,9 @@ TRPGCardGame/
 │       └── screen/                  界面层（Scene2D）
 ├── lwjgl3/                      桌面端启动模块（application 模块）
 │   └── src/main/java/game/lwjgl3/Lwjgl3Launcher.java
-├── docs/story|combat|algorithm|technical/   设计补充文档（当前为空占位目录）
+├── docs/story/                  故事设计文档（01_STORY_BIBLE、03_BRANCH_FLOW、
+│                               04_CLUE_LEDGER、DEVICE_STATE_LEDGER、06_STATE_AND_FLAGS）
+├── docs/combat|algorithm|technical/   设计补充文档（当前为空占位目录）
 ├── gradle/wrapper/、gradlew、gradlew.bat
 ├── settings.gradle、build.gradle、gradle.properties、.gitignore
 └── core/src/test/java/game/     自动化测试
@@ -180,6 +182,8 @@ lwjgl3\build\install\lwjgl3\bin\lwjgl3.bat
 **尚未实现：** 剧情节点与事件、D20 检定、时间与隐藏事件、线索系统、卡牌战斗、推荐算法、
 存档与读档、音频管理、正式 UI 与任何正式美术资源。这些按 `TODO.md` 的阶段顺序推进。
 
+`docs/story/` 下的文档只是已批准设计的汇总与台账，**不代表这些系统已经在游戏中实现**。
+
 ---
 
 ## 8. 已知限制
@@ -192,8 +196,9 @@ lwjgl3\build\install\lwjgl3\bin\lwjgl3.bat
 4. **音频尚未接入。** 仅在 `--smoke-test` 下关闭音频设备初始化，正常运行时保持 LibGDX 默认音频配置。
 5. **未做窗口关闭按钮的人工点击验证。** 退出流程通过 `--smoke-test` 自动退出与 Exit 按钮/ESC 的实现覆盖，
    尚未由人工手动点击标题栏关闭按钮验证。
-6. 设计文档中存在的冲突与未决问题记录在 `TODO.md` 末尾的「文档冲突与未决问题」一节，
-   在得到项目负责人确认前不得据此改动设计。
+6. 设计文档中仍然存在的冲突与未决问题记录在 `TODO.md` 末尾的「文档冲突与未决问题」一节。
+   2026-10-13 的设计一致性修订已解决属性归属、战斗内装置损伤口径与失效引用三类问题；
+   其余待确认项（战斗失败持久后果规则、子编号节点对应关系等）仍需项目负责人裁定。
 
 ---
 

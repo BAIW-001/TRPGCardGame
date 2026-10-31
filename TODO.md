@@ -31,18 +31,25 @@
 
 ### 0.2 故事设计
 
-- [ ] 编写 `docs/story/01_STORY_BIBLE.md`。
-- [ ] 固定故事真实时间线。
-- [ ] 固定核心人物的动机、知识和隐瞒内容。
-- [ ] 检查第十三声钟响的解释是否自洽。
-- [ ] 明确封闭、疏散和第三条路线的代价。
-- [ ] 编写 `docs/story/03_BRANCH_FLOW.md`。
-- [ ] 编写 `docs/story/04_CLUE_LEDGER.md`。
+- [x] 编写 `docs/story/01_STORY_BIBLE.md`。（2026-10-13；内容为已批准设计的汇总）
+- [x] 固定故事真实时间线。（2026-10-17 复核：见 `docs/story/01_STORY_BIBLE.md` 第二节）
+- [x] 固定核心人物的动机、知识和隐瞒内容。（见 `01_STORY_BIBLE.md` 第四节）
+- [x] 检查第十三声钟响的解释是否自洽。（机械联动解释与 `C03`/S05 一致，无超自然设定）
+- [x] 明确封闭、疏散和第三条路线的代价。（见 `01_STORY_BIBLE.md` 第三节）
+- [x] 编写 `docs/story/03_BRANCH_FLOW.md`。（2026-10-13）
+- [x] 编写 `docs/story/04_CLUE_LEDGER.md`。（2026-10-13）
+- [x] 编写 `docs/story/DEVICE_STATE_LEDGER.md`。（2026-10-13 新增交付物：剧情侧永久装置损伤唯一台账）
+- [x] 建立统一状态与标记清单 `docs/story/06_STATE_AND_FLAGS.md`。（2026-10-13 新增交付物）
 - [ ] 检查关键线索是否存在替代获取路径。
-- [ ] 检查关键结局是否可达。
+- [x] 检查关键结局是否可达。（设计层面：A/B 无门槛、C 的五项条件可满足；流程级验证属阶段 7/10）
 - [ ] 编写 `docs/story/02_CHAPTER_SCRIPT.md`。
 - [ ] 编写 `docs/story/05_DIALOGUE_AND_EVENTS.md`。
-- [ ] 统一剧情节点 ID、线索 ID、事件 ID 和状态名称。
+- [x] 统一剧情节点 ID、线索 ID、事件 ID 和状态名称。（节点与线索 ID 沿用 `STORY_DESIGN.md`；状态与标记清单见 `docs/story/06_STATE_AND_FLAGS.md`）
+
+说明（2026-10-17）：已勾选项均为**文档层面的完成**，内容来自已批准设计，没有新增未经确认的剧情事实与数值。
+`02_CHAPTER_SCRIPT.md` 与 `05_DIALOGUE_AND_EVENTS.md` 按排期暂缓。
+「检查关键线索是否存在替代获取路径」仍**未满足**：多条线索的替代路径未定义
+（`maintenance_route_found` 已补齐，但线索层面的替代路径仍需逐条确认）。
 
 **阶段验收：**
 
@@ -65,7 +72,8 @@
 
 ### 1.1 D20 检定
 
-- [ ] 确认四项属性及其含义。
+- [x] 确认四项属性及其含义。（2026-10-13 确认：察觉 / 交涉 / 学识 / 机械，不新增属性）
+- [x] 确认第一章初始原型属性值：察觉 14 / 交涉 12 / 学识 12 / 机械 10（待平衡测试的初始配置，见 `GAME_DESIGN.md` 3.1）。
 - [ ] 实现属性修正计算。
 - [ ] 实现 D20 检定。
 - [ ] 实现 DC 配置。
@@ -75,12 +83,12 @@
 
 ### 1.2 时间系统
 
-- [ ] 确认初始行动时间及每类操作的成本。
+- [x] 确认初始行动时间及每类操作的成本。（初值见 `06_STATE_AND_FLAGS.md`；默认成本见 `GAME_DESIGN.md` 4.2，节点覆盖见 `STORY_DESIGN.md` 6）
 - [ ] 实现行动时间管理。
 - [ ] 实现时间阈值事件。
 - [ ] 实现条件式隐藏事件。
 - [ ] 实现事件防重复触发。
-- [ ] 验证时间耗尽后仍有可推进的剧情路径。
+- [x] 验证时间耗尽后仍有可推进的剧情路径。（设计层面：S09/S10/S11 零成本；实现验证属阶段 10）
 - [ ] 测试重复点击、重复载入和重复执行是否造成重复扣除。
 
 ### 1.3 线索系统
@@ -92,6 +100,25 @@
 - [ ] 实现线索首次发现事件。
 - [ ] 防止重复获取导致重复奖励。
 - [ ] 测试不同调查顺序下的状态一致性。
+
+### 1.4 战斗失败、结局与状态（2026-10-17 新增）
+
+- [x] 定义战斗失败/撤退的结果分类、战后时间代价、警戒后果与继续出口（`STORY_DESIGN.md` 7.4）。
+- [x] 定义 D6 的触发分支、胜负映射与防重（`docs/story/DEVICE_STATE_LEDGER.md` 2.1）。
+- [x] 定义三结局的互斥形式化条件（`STORY_DESIGN.md` 8.1–8.4）。
+- [x] 定义 `risk_level` / `enemy_alert` / `npc_trust_mare` 的初值、范围、增减与读取点（`06_STATE_AND_FLAGS.md`）。
+- [x] 定义 `maintenance_route_found` 的写入动作（2026-10-17：S06「搜索安全路线」成功写入；新增设计）。
+- [x] 归类异常战斗结果（剧情强制中断、超时、同时失去战斗能力、主动投降、敌人撤离；见 `STORY_DESIGN.md` 7.4）。
+- [x] 复核 `SURRENDER` 与 D6：保留独立结果，取消自动 D6；时间/警戒后果保留（`STORY_DESIGN.md` 7.4）。
+- [x] 补齐双方同时失去战斗能力的判定顺序与玩家状态处理（恢复数值/事件待设计）。
+- [x] 定义 S10 救援行动「启动紧急疏散」与 `PREP_EVACUATION_STARTED`（新增设计）。
+- [x] 定义 A/B 后果分档（永久装置状态 + 救援行动，score 0–2；唯一阈值来自台账）。
+- [x] 建立统一结局判定表（`STORY_DESIGN.md` 8.4；互斥、优先级、无结局保护）。
+- [x] 分离 `seal_integrity` / `seal_integrity_baseline` / `battle_seal_integrity`（剧情永久值/战斗快照/战斗当前值）。
+- [x] 补全 `conflict_resolution` 生命周期：S10 进入、救援不锁定、确认后原子写入并锁定、读档/重复点击防重。
+- [ ] 设计玩家失去战斗能力后的恢复数值与恢复事件（当前 HP 保持 0，S10 不以 HP 为门槛）。
+- [ ] 试玩验证救援行动成本 1 与 A/B 分档权重（原型参数）。
+- [ ] 确认谈判 DC 公式、绕行时间成本与绕行机械 DC 12 的原型值。
 
 **阶段验收：**
 
@@ -441,11 +468,11 @@
 
 ### 未定稿参数（各文档已自我标注为待验证，此处汇总，避免实现时误当作定稿）
 
-- 初始行动时间 12、每回合抽牌 5 张、每回合行动点 3 点、玩家生命 30、敌人生命 40。
-- `MINIMUM_OPERATIONAL_INTEGRITY` 暂定 40（`COMBAT_RULES.md` 7.3 与 `STORY_DESIGN.md` 8.4 取值一致，
-  但两份文档都标注为待测试调整）。
-- 牌组构成、卡牌是否允许重复点数与花色、同一回合是否可以连续出牌、效用函数权重的取值
-  （见 `ALGORITHM.md` 第十四节）。
+- 初始行动时间（见 `docs/story/06_STATE_AND_FLAGS.md`）、每回合抽牌 5 张、每回合行动点 3 点、玩家生命 30、敌人生命 40。
+- `MINIMUM_OPERATIONAL_INTEGRITY`（唯一数值源为 `docs/story/DEVICE_STATE_LEDGER.md`；暂定值）。
+- 战斗结束后的时间代价与 `enemy_alert` 增量（`STORY_DESIGN.md` 7.4 原型值）。
+- S09 谈判 DC 公式与绕行时间成本（`STORY_DESIGN.md` 6/S09 原型值）。
+- 牌组构成、卡牌是否允许重复点数与花色、效用函数权重的取值（见 `ALGORITHM.md` 第十四节）。
 - 检定难度范围 DC 8–16、卡牌费用与牌型倍率。
 
 ### 说明
@@ -453,3 +480,139 @@
 - 上述问题不阻塞阶段 2（工程初始化）的验收范围：工程骨架、构建、启动与测试框架均不依赖这些规则。
 - 在阶段 1（核心规则）与阶段 3（基础架构）开始前，需要先裁定属性名称冲突与检定数据结构；
   在实现装置完整度相关逻辑前，需要先补齐剧情侧的依据。
+
+### 2026-10-13 设计一致性修订结果
+
+**已解决（本次修订）：**
+
+1. `COMBAT_RULES.md` 对不存在的 `STORY_SCRIPT.md` / `STORY_SCRIPT_PART2.md` 的引用已删除；
+   剧情侧扣减数值逐字迁入 `docs/story/DEVICE_STATE_LEDGER.md`，该台账成为唯一来源。
+2. 属性名称冲突已解决：六处原「调查」检定按确认结果归属到现有四项属性，DC 与时间成本未改动。
+3. 战斗内装置损伤的口径已统一：临时状态、战后恢复战前基线、不写入剧情永久状态
+   （同步 `COMBAT_RULES.md` 7.3、`GAME_DESIGN.md` 6.8、`ALGORITHM.md` 3.4）。
+4. 缺失文档部分补齐：`01_STORY_BIBLE.md`、`03_BRANCH_FLOW.md`、`04_CLUE_LEDGER.md`、
+   `DEVICE_STATE_LEDGER.md`、`06_STATE_AND_FLAGS.md` 已建立（`02`、`05` 按排期暂缓）。
+5. 快速存档/快速读档的范围已明确为第一章内容、实现顺序在基础存档之后（`ARCHITECTURE.md` 10.5）。
+6. 单回合多次出牌的口径已同步（`ALGORITHM.md` 以 `COMBAT_RULES.md` 3.3 为准）。
+7. 音频事件命名已统一为 `*_ambient_start`。
+8. 根目录空目录 `game/` 已删除（删除前确认：空目录、无用户数据、未被 Git 跟踪）。
+
+**仍未解决（2026-10-13 时点；部分已在 2026-10-17 解决，见下节）：**
+
+1. 战斗失败的**持久后果**规则（时间、风险等）尚未定义；`pressure_system_critical` 是否在战后保留也未定义。
+2. 装置台账 `D6`（最终冲突战斗波及 −5 ~ −10）的取值条件未定义。
+3. 子编号节点 `S07.3`、`S08.7`、`S09.4`、`S09.5.3` 与具体行动的对应关系未确认。
+4. `counterweight_wrench`、`felt_vibration` 的获取路径在剧情文档中不存在。
+5. 谈判难度的动态调整规则、绕行的具体代价未定义。
+6. 隐藏事件的触发阈值与时间耗尽后关闭的具体机会未定义。
+7. 线索 `understood` / `verified` 状态的达成条件，以及线索到标记的映射未确认。
+8. `docs/story/06_STATE_AND_FLAGS.md` 中所有「待确认」字段。
+9. 初始原型属性值（14/12/12/10）与 DC 8–16 的平衡待实际测试验证。
+
+### 2026-10-17 规则收敛结果
+
+> 以下为第一轮收敛时的状态；第二轮修补已解决 `maintenance_route_found`、`pressure_system_critical`
+> 与异常战斗结果三项；第四轮解决救援行动与 A/B 分档，见本节末尾。
+
+**已解决：**
+
+1. 战斗失败/撤退：结果分类（VICTORY/DEFEAT/RETREAT）、战后时间与警戒结算、
+   返回 S09 的继续出口、未归类结果不结算——统一写入 `STORY_DESIGN.md` 7.4。
+2. D6：只在 S09 战斗分支触发；按 VICTORY / DEFEAT / RETREAT 映射（见台账）；每章一次（`d6_settled`）；
+   不换算战斗内临时损伤——见 `DEVICE_STATE_LEDGER.md` 2.1。
+3. 子编号 `S07.3/S08.7/S09.4/S09.5.3` 已弃用，正式引用改用节点名、行动名与稳定标记名。
+4. 时间归零：零成本行动集、`EVT_TIME_ZERO_01`、逐项关闭表与主线保底路径。
+5. 三个状态变量补全定义与读取点；新增 `d6_settled`、`time_zero_processed`、
+   `s09_negotiation_closed`、`s09_bypass_closed`。
+6. 三结局互斥条件形式化：`conflict_resolution` 单值枚举 + 结局 C 五项条件；A/B 无线索门槛。
+7. 唯一来源归一：D20→`GAME_DESIGN.md`；临时装置→`COMBAT_RULES.md`；永久装置→台账；
+   状态/标记→`06_STATE_AND_FLAGS.md`；结局→`STORY_DESIGN.md`；
+   `MINIMUM_OPERATIONAL_INTEGRITY` 只在台账定义。
+
+**仍需确认（按优先级）：**
+
+1. **`maintenance_route_found` 的写入动作缺失**——S09 绕行与 D2/D3 在补齐前不可达（高优先）。
+2. 未归类战斗结果（剧情强制中断、超时、双方同时失去战斗能力等）如何归类。
+3. `pressure_system_critical` 是否在战后保留、如何影响结局。
+4. `counterweight_wrench`、`felt_vibration` 的获取路径。
+5. 线索 `understood` / `verified` 达成条件与线索到标记的映射。
+6. 结局 A/B 的「救援行动」缺少对应行动或标记。
+7. 除 `EVT_TIME_ZERO_01` 外的隐藏事件阈值与后果。
+8. 术语同一性（维修通道/备用通道/废弃旁路/维护通道/维修窄道）。
+9. 原型数值待平衡：谈判 DC 公式、绕行成本、战斗后时间代价、属性值与 DC。
+10. 存档点绑定与地点移动成本。
+11. 结局 A/B 的后果分档阈值（当前只有叙述输入，没有分档）。
+
+### 2026-10-17 第二轮关键规则修补
+
+**已解决：**
+
+1. `maintenance_route_found`：由 S06「搜索安全路线」成功写入；失败时关闭该行动
+   （`s06_safe_route_closed`），绕行不可用但谈判/战斗仍可用。
+2. S09 绕行：新增机械 DC 12 判定；D2/D3 的触发、结算时机与防重写入台账 2.2。
+3. `pressure_system_critical`：裁定为暂未启用；战斗内归零只钳制到 0，不写持久标记，
+   不进入结局条件。
+4. 五类异常战斗结果：剧情中断→`INTERRUPTED`；超时→`DEFEAT`；同时失去战斗能力→按目标判定；
+   主动投降→`SURRENDER`；敌人撤离但目标未达成→`ENEMY_FLED`。各自有出口与 D6 适用判定
+   （`SURRENDER` 不触发 D6，见第三轮复核）。
+
+**仍需确认：**
+
+1. 新增设计待复核：S06 成功 → `maintenance_route_found`、绕行机械 DC 12。
+2. 第一轮遗留：D1/D4/D5 映射、`counterweight_wrench`/`felt_vibration` 获取路径、
+   隐藏事件阈值、术语同一性、原型数值、存档点绑定。
+3. 玩家失去战斗能力后的恢复数值与恢复事件待设计。
+
+### 2026-10-17 第三轮异常结果复核
+
+**已解决：**
+
+1. `SURRENDER` 保留独立结果；结束实例并返回 S09；时间/警戒按 7.4；**不触发 D6**。
+2. 非 S09 战斗的 `DEFEAT` / `RETREAT` 不扣永久装置完整度；D6 只绑定 S09。
+3. 双方同时失去战斗能力：目标优先判定（S09 目标为 `control_access_obtained`）；
+   已达成 → `VICTORY`，否则 → `DEFEAT`；当回合结束实例；`VICTORY` 且玩家失控时
+   附加 `playerIncapacitated`，HP 保持 0，S10 不读 HP。
+4. 单一来源：`COMBAT_RULES.md` 2.4（结果类型）、`STORY_DESIGN.md` 7.4（战后后果）、
+   台账 2.1（D6）。
+
+**仍需确认：**
+
+1. 玩家失去战斗能力后的恢复数值与恢复事件（待设计）。
+2. 第一轮/第二轮遗留事项（D1/D4/D5 映射、`counterweight_wrench`/`felt_vibration`、
+   隐藏事件、术语同一性、原型数值、存档点绑定）。
+
+### 2026-10-17 第四轮结局规则闭合
+
+**已解决：**
+
+1. S10 新增可选前置行动「启动紧急疏散」：成本 1、无检定、需控制台操作权；
+   成功写入 `PREP_EVACUATION_STARTED`；不可用时 A/B 仍可选，仅分档降低；不影响 C。
+2. A/B 后果分档：`device_ok`（`seal_integrity >= MINIMUM_OPERATIONAL_INTEGRITY`，永久值）
+   与 `rescue_done`（`PREP_EVACUATION_STARTED`）各 +1，score 2/1/0 → 较好/中等/严重；
+   不新增数值阈值，不读取战斗临时完整度，不重复计分。
+3. 统一结局判定表：`STORY_DESIGN.md` 8.4 现在是进入条件、优先级、读取时机与无结局保护的唯一来源；
+   8.1–8.3 只保留叙事并引用 8.4。
+4. 防御性优先级 `RECONSTRUCTION → BLOCKADE → EVACUATION`；`UNDECIDED` 按 A 保底并记录错误。
+
+**仍需确认：**
+
+1. 救援成本 1、A/B 分档权重与防御性保底均为原型/新增设计，待试玩验证。
+2. C 的两个线索→标记映射（`C06 → pressure_system_understood`、`C07 → bypass_confirmed`）仍为推断。
+3. 其余遗留项：D1/D4/D5 映射、`counterweight_wrench`/`felt_vibration`、玩家恢复数值、
+   隐藏事件阈值、术语同一性、原型数值、存档点绑定。
+
+### 2026-10-17 第五轮实现前状态审查
+
+**已解决：**
+
+1. 装置完整度变量分离：`seal_integrity`（剧情永久）、`seal_integrity_baseline`（战斗快照）、
+   `battle_seal_integrity`（战斗当前值）。结局只读永久值，战斗只读写临时值。
+2. `MINIMUM_OPERATIONAL_INTEGRITY` 的数值仍只在台账定义；D1–D6 数值与结算未改。
+3. `conflict_resolution` 生命周期闭合：S10 进入必须 `UNDECIDED`；救援只写
+   `PREP_EVACUATION_STARTED`；确认选择时同一事务校验 C → 计算 A/B 分档 → 写入 → 锁定；
+   读档/重复点击不重复结算；`UNDECIDED` 保底只用于错误恢复。
+
+**仍需确认：**
+
+1. 上述均为文档规则；实现时需在战斗实例、S10 事务与存档中落实。
+2. 其余遗留项见第四轮清单（玩家恢复、C 线索映射、D1/D4/D5、隐藏事件、术语、原型数值等）。
