@@ -16,6 +16,9 @@ package game.rules;
  */
 public final class CheckService {
 
+    private static final int MIN_D20 = 1;
+    private static final int MAX_D20 = 20;
+
     private final DiceRoller diceRoller;
 
     public CheckService() {
@@ -35,11 +38,17 @@ public final class CheckService {
     /**
      * 掷 d20 并结算一次检定。
      *
+     * <p>所有输入参数在调用骰子来源之前完成验证；非法参数不会消耗骰点。
+     *
      * @throws IllegalArgumentException 输入非法，或骰点来源返回 1–20 之外的值
      */
     public CheckResult roll(Ability ability, int attributeValue, int difficultyClass, int bonus) {
+        int modifier = validateCommonInputs(ability, attributeValue, difficultyClass);
+        validatePossibleRollTotal(modifier, bonus);
+
         int d20 = diceRoller.rollD20();
-        return resolve(ability, attributeValue, difficultyClass, bonus, d20);
+        validateD20(d20);
+        return createResult(ability, attributeValue, modifier, difficultyClass, bonus, d20);
     }
 
     /**
@@ -52,6 +61,12 @@ public final class CheckService {
                                       int difficultyClass,
                                       int bonus,
                                       int d20) {
+        int modifier = validateCommonInputs(ability, attributeValue, difficultyClass);
+        validateD20(d20);
+        return createResult(ability, attributeValue, modifier, difficultyClass, bonus, d20);
+    }
+
+    private static int validateCommonInputs(Ability ability, int attributeValue, int difficultyClass) {
         if (ability == null) {
             throw new IllegalArgumentException("ability must not be null");
         }
@@ -61,10 +76,32 @@ public final class CheckService {
         if (difficultyClass < 1) {
             throw new IllegalArgumentException("difficultyClass must be >= 1, got: " + difficultyClass);
         }
-        if (d20 < 1 || d20 > 20) {
+        return modifier;
+    }
+
+    private static void validateD20(int d20) {
+        if (d20 < MIN_D20 || d20 > MAX_D20) {
             throw new IllegalArgumentException("d20 must be in [1, 20], got: " + d20);
         }
+    }
 
+    /**
+     * 投骰前确认所有可能 d20 结果都能落在 int 范围内，避免先消耗骰点再因溢出失败。
+     */
+    private static void validatePossibleRollTotal(int modifier, int bonus) {
+        long minimumTotal = (long) MIN_D20 + modifier + bonus;
+        long maximumTotal = (long) MAX_D20 + modifier + bonus;
+        if (minimumTotal < Integer.MIN_VALUE || maximumTotal > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("check total is outside the int range");
+        }
+    }
+
+    private static CheckResult createResult(Ability ability,
+                                            int attributeValue,
+                                            int modifier,
+                                            int difficultyClass,
+                                            int bonus,
+                                            int d20) {
         int total;
         try {
             total = Math.addExact(Math.addExact(d20, modifier), bonus);

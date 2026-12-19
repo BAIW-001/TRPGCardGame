@@ -2,11 +2,11 @@
 
 # 《最后一班钟声》项目技术架构设计文档
 
-- **文档版本：** v0.1
+- **文档版本：** v0.2（同步 ActionCoordinator / EventPublisher v1.1 相关架构）
 - **项目名称：** TRPGCardGame
 - **技术栈：** Java + LibGDX
 - **架构目标：** 模块职责清晰、规则可测试、数据可配置、存档可靠、便于后续扩展
-- **文档状态：** 初稿，待技术验证
+- **文档状态：** 初稿；Action、会话、时间和线索相关职责已按最新技术规格收敛，其余系统仍待技术验证
 - **适用范围：** 第一章《最后一班钟声》及后续章节扩展
 
 ---
@@ -267,36 +267,31 @@ TRPGCardGame/
 
 ### 5.2 `GameSession`
 
-代表当前游戏的一次进行过程。
+代表当前游戏的一次进行过程，是会话级状态和服务的生命周期边界。
 
-保存或协调访问：
+首版核心持有：
 
-- 玩家角色状态。
-- 当前剧情状态。
-- 世界状态。
-- 线索日志。
-- 剩余行动时间。
-- 战斗状态。
-- 已完成的一次性事件。
-- 当前章节与结局信息。
+- `StoryState`：剧情数值、Flag、线索四态、剩余时间、永久装置完整度和最终冲突结果。
+- `AbilityValues`：四项角色基础属性的不可变快照。
+- `ActionCoordinator`：当前会话的行动执行器。
+- `EventPublisher`：当前会话的事件发布器。
 
-`GameSession` 不应成为所有逻辑的集中地。它主要提供当前游戏状态，具体操作仍交给对应服务。
+行为边界：
+
+- 每次新游戏或成功读档创建新的 `GameSession`；普通 Screen 切换和界面重建不得重建会话。
+- `requestId` 幂等缓存只属于会话中的协调器，不写入剧情状态或存档。
+- 会话具有 active/closed 生命周期；`close()`/`dispose()` 幂等，关闭时先使协调器失效，再释放发布器。
+- 新会话完整创建并验证成功后才替换旧会话；读档失败保留旧会话。
+- 行动执行或事件发布尚未结束时不得替换或关闭会话；回调中请求的替换由应用层排队到调用栈退出后执行。
+- 会话不负责章节脚本、节点跳转或 UI 绘制；具体规则以 `docs/technical/ActionCoordinator_EventPublisher_Technical_Spec.md` 为唯一实现合同。
+
+当前 `MainGame` 仍只创建占位 Screen；上述会话接入在后续代码阶段实现。
 
 ### 5.3 `StoryManager`
 
-负责：
+负责任的章节流程控制：进入剧情节点、提供可用行动、启动或结束战斗、处理行动返回结果、处理时间归零剧情并推进节点。
 
-- 进入剧情节点。
-- 获取可执行的调查选项。
-- 检查选项前置条件。
-- 执行对话与调查操作。
-- 调用检定系统。
-- 应用行动时间成本。
-- 更新线索状态。
-- 触发条件事件。
-- 判断最终结局。
-
-它不直接渲染文字，也不直接播放音频。
+单个调查或对话行动的前置条件、动态成本、检定、效果解析与原子提交交由 `ActionCoordinator`；最终冲突选择由专用的受保护入口处理。`StoryManager` 不通过多组 `StoryState` setter 重复实现一次行动事务，也不直接渲染文字或播放音频。
 
 ### 5.4 `CheckService`
 
@@ -307,32 +302,31 @@ TRPGCardGame/
 
 不同剧情选项不得各自编写一套检定算法。
 
+Action 层通过 `CheckResolver` 从同一会话的 `AbilityValues` 取得属性值，再调用 `CheckService`；`CheckService` 不读取行动定义、Flag 或 UI。
+
 ### 5.5 `TimeManager`
 
-负责：
+无状态时间规则服务。输入当前时间和已解析成本，返回是否支付成功、扣除前后时间及是否发生“正数首次降到 0”的转换。
 
-- 读取剩余行动时间。
-- 校验行动时间成本。
-- 执行时间扣除。
-- 判断时间阈值。
-- 通知剧情系统检查隐藏事件。
-- 防止重复应用同一行动的时间成本。
+- 不保存长期剩余时间；`StoryState` 保存唯一长期 `timeRemaining`。
+- 不读取或修改 `StoryState`、Flag、风险或装置状态。
+- 不负责行动是否可用、动态成本、行动防重、失败退款或归零剧情。
+- 时间不足时返回失败且不部分扣除；成本 0 在时间为 0 时仍成功。
+- 最终扣时由 `ActionEffectApplier` 纳入原子提交；`requestId` 防重由 `ActionCoordinator` 负责。
+- 归零信号由 `ActionResult` 交给章节流程控制器；只有控制器处理 `EVT_TIME_ZERO_01` 后才写入 `time_zero_processed`。
 
-普通阅读、查看已获得线索和打开设置不消耗行动时间。
+普通阅读、查看已获得线索和打开设置不消耗行动时间。具体边界以 `docs/technical/ActionCoordinator_EventPublisher_Technical_Spec.md` 为准。
 
-时间扣除应属于一个明确的游戏操作事务，不能由 UI 在按钮点击时先扣一次、剧情系统又扣一次。
+### 5.6 `StoryState` 与线索状态
 
-### 5.6 `ClueManager`
+`ClueManager` 已退役；`StoryState` 是剧情持久状态及线索状态的唯一来源。
 
-负责：
-
-- 记录线索首次发现。
-- 更新线索理解与验证状态。
-- 提供线索查询接口。
-- 阻止重复奖励。
-- 为对话、检定和结局判定提供证据状态。
-
-线索使用稳定 ID，例如 `C01`、`C02`，不能只依靠显示名称识别。
+- 保存 `timeRemaining`、`riskLevel`、`enemyAlert`、`npcTrustMare`、永久 `sealIntegrity`、`conflictResolution`、StoryFlag、PreparedFlag 和逐线索四态状态。
+- `Snapshot` 保存完整状态并防御性复制集合；`restore()` 全量验证后原子替换原对象内部状态，保持对象引用稳定。
+- 线索状态使用 `FOUND`、`UNDERSTOOD`、`VERIFIED`、`USED` 集合；`FOUND` 是其他三种状态的必要前置，后三者相互独立，不建立等级顺序。
+- 获取线索或添加线索状态不自动修改 StoryFlag；Flag 必须由独立效果显式写入。
+- 基础角色属性不属于 `StoryState`，由会话级不可变 `AbilityValues` 提供。
+- `StoryState` 的具体字段、校验和恢复规则继续以 `docs/story/06_STATE_AND_FLAGS.md` 与当前源码为准。
 
 ### 5.7 `CombatManager`
 
@@ -385,6 +379,56 @@ TRPGCardGame/
 - 处理设置持久化。
 
 剧情系统只发送标准音频事件 ID，例如 `clue_discovered`，不直接加载或销毁音频文件。
+
+### 5.11 `AbilityValues`
+
+独立、不可变的小型角色数据对象，由 `GameSession` 持有并向 Action 检定链注入：
+
+- 覆盖当前真实属性枚举 `PERCEPTION`、`PERSUASION`、`KNOWLEDGE`、`MECHANICS`。
+- 提供按 `Ability` 的只读查询，不暴露可变集合或字段。
+- 新游戏原型值为 14/12/12/10；该配置仍属待平衡参数。
+- 存档保存与恢复四项属性；普通 `ActionEffect` 不得修改基础属性。
+- 不并入 `StoryState`，不复制到行动定义或 UI 请求。
+
+`GAME_DESIGN.md` 当前只定义原型初值，尚未给出正式属性合法上限；该项是 `AbilityValues` 完整范围验证的实现阻塞项，不能自行推断。
+
+### 5.12 `ActionCoordinator`
+
+单次玩家行动的执行边界，依赖当前会话的 `StoryState`、`AbilityValues`、规则解析器、`EventPublisher` 和诊断 sink。
+
+职责：
+
+- 在 owner thread 上检查会话状态和禁止重入，按会话内 `requestId` 返回缓存结果。
+- 从冻结的 `ActionRegistry` 查找定义，评估全部前置条件并按 `baseTimeCost + costModifiers` 解析动态成本。
+- 先用 `TimeManager` 检查时间，再在临时 `StoryState` 上预验证成功、失败或无检定所有可能效果分支。
+- 预验证全部通过后才掷骰，使用实际分支原子提交时间与效果。
+- 创建包含 `timeSpent`、`timeRemainingAfterAction`、`timeZeroTriggered` 的 `ActionResult`，先缓存再发布事件和交接诊断。
+- `preview()` 无副作用；执行或发布期间禁止同一协调器重入。
+
+不负责章节流程、时间归零剧情、最终结局选择、基础属性修改或 UI。通用 `ActionEffect` 禁止修改 `conflictResolution`。完整模型、执行顺序与测试合同以 `docs/technical/ActionCoordinator_EventPublisher_Technical_Spec.md` 为唯一来源。
+
+### 5.13 `FinalDecisionService`
+
+最终冲突选择的独立受保护入口，不并入通用 `ActionEffect`：
+
+- 只允许当前 `conflictResolution == UNDECIDED` 时首次写入一个最终值。
+- 写入后永久锁定，禁止覆盖或重置回 `UNDECIDED`。
+- `RECONSTRUCTION` 写入前必须按 `STORY_DESIGN.md` 8.4 重新验证五项正式条件。
+- `MINIMUM_OPERATIONAL_INTEGRITY` 的扣减值不在此重复定义，只引用永久装置台账中的唯一常量。
+- 当前 `StoryState.setConflictResolution()` 尚无锁定能力；实现该服务前必须先提供受保护转换 API 或收窄原 setter。
+
+### 5.14 `EventPublisher`
+
+同步游戏事件发布器，管理监听器生命周期、发布结果和诊断；不承担剧情状态管理。
+
+- 事件对象不可变，发布 API 只接受具体事件类型；监听器按注册顺序和发布时快照通知。
+- 支持嵌套发布、最大深度 16、单顶层链共享回调预算 256、弱引用对象身份去重。
+- 监听器普通 `Exception` 记录后继续，`Error` 向外传播并保留不可变中断诊断快照。
+- 所有公开操作强制 owner thread；`dispose()` 清除监听器、去重记录和中断快照且不可重新启用。
+- `ActionCompletedEvent` 只表示 `EXECUTED` 行动已完成提交与缓存；`EventDiagnosticSink` 失败不得回滚行动或改变返回结果。
+- 相同事件对象按 `==` 身份只发布一次；相同 requestId 缓存命中不重复发布或调用诊断 sink。
+
+完整发布、诊断、错误和生命周期规则以 `docs/technical/ActionCoordinator_EventPublisher_Technical_Spec.md` 为唯一来源。
 
 ---
 

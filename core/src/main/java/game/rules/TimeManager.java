@@ -1,79 +1,78 @@
 package game.rules;
 
 /**
- * 通用行动时间状态与成本支付（ARCHITECTURE.md 5.5）。
+ * 无状态的行动时间规则服务（ARCHITECTURE.md 5.5）。
  *
- * <p>权威规则：
- * <ul>
- *   <li>默认成本见 {@code GAME_DESIGN.md} 4.2；</li>
- *   <li>剧情节点显式成本覆盖默认值（{@code STORY_DESIGN.md} 6）；</li>
- *   <li>初始值由章节配置提供（当前章节为 {@code docs/story/06_STATE_AND_FLAGS.md} 中的 12）。</li>
- * </ul>
+ * <p>StoryState 是剧情剩余时间的唯一长期状态来源。本类不保存剩余时间，
+ * 只根据调用方传入的当前时间和成本计算一次扣除结果；调用方负责把结果写回 StoryState。
  *
- * <p>本类不解析 Markdown、不判断节点是否开放、不决定失败后果或结局，也不修改剧情标记。
- * 调用方必须把已经解析好的最终成本传给 {@link #trySpend(int)}。
- *
- * <p>时间只减不增；文档没有定义恢复机制，因此本类不提供增加时间的 API。
- * 新游戏应传入正数初值（当前章节为 12）；读档恢复也使用构造函数，允许保存值为 0 的
- * 已耗尽状态。构造为 0 不会触发归零事件。
+ * <p>当前时间采用 StoryState / docs/story/06_STATE_AND_FLAGS.md 规定的 0–12 范围。
+ * 成本必须为非负整数；时间不足时返回失败结果，不产生部分扣除。
+ * 本类不处理行动是否可用、失败退款、行动去重、风险等级、装置状态或时间归零剧情事件。
  */
 public final class TimeManager {
 
-    private int remainingTime;
+    private static final int MIN_CURRENT_TIME = 0;
+    private static final int MAX_CURRENT_TIME = 12;
 
     /**
-     * @param initialTime 初始/恢复后的剩余时间，必须 >= 0；0 表示已耗尽
-     * @throws IllegalArgumentException 初始时间为负
+     * 无状态服务；构造实例不保存任何时间。
      */
-    public TimeManager(int initialTime) {
-        if (initialTime < 0) {
-            throw new IllegalArgumentException("initialTime must be >= 0, got: " + initialTime);
-        }
-        this.remainingTime = initialTime;
-    }
-
-    public int getRemainingTime() {
-        return remainingTime;
-    }
-
-    public boolean isExhausted() {
-        return remainingTime == 0;
+    public TimeManager() {
     }
 
     /**
-     * 尝试一次性支付行动成本。
+     * 计算一次时间支付结果，不修改任何外部或内部状态。
      *
-     * <p>语义：
+     * <p>语义与原有实现保持一致：
      * <ul>
-     *   <li>{@code cost < 0}：非法输入，抛出 {@link IllegalArgumentException}；</li>
-     *   <li>{@code cost > remainingTime}：支付失败，剩余时间不变，不部分扣除；</li>
-     *   <li>{@code cost <= remainingTime}：支付成功，精确扣除 {@code cost}；</li>
-     *   <li>若支付后时间从正数变为 0，结果标记
-     *       {@link TimeSpendResult#isZeroEventTriggered()} 为 true；该通知只在本次转换出现一次，
-     *       之后的调用不会重复触发。</li>
+     *   <li>当前时间充足时精确扣除成本；</li>
+     *   <li>时间不足时返回失败，剩余时间等于输入的当前时间；</li>
+     *   <li>成本为 0 始终成功，包括当前时间为 0 时；</li>
+     *   <li>仅当成功支付满足 {@code currentTime > 0 && remainingTime == 0} 时，
+     *       结果中的归零转换标记为 true。</li>
      * </ul>
      *
-     * <p>零成本支付始终成功，包括剩余时间为 0 时；零成本不会触发归零事件。
+     * <p>归零转换只是本次计算的通知；是否已经处理由 StoryState 的
+     * {@code time_zero_processed} 负责，本类不读取或修改该标记。
      *
-     * @throws IllegalArgumentException 成本为负
+     * @param currentTime 当前剩余时间，必须在 0–12（含两端）
+     * @param cost 本次行动成本，必须 >= 0
+     * @return 扣除结果
+     * @throws IllegalArgumentException 当前时间越界或成本为负
      */
-    public TimeSpendResult trySpend(int cost) {
+    public TimeSpendResult evaluate(int currentTime, int cost) {
+        int validatedCurrentTime = requireCurrentTime(currentTime);
+
         if (cost < 0) {
             throw new IllegalArgumentException("cost must be >= 0, got: " + cost);
         }
 
-        int previousTime = remainingTime;
-        if (cost > previousTime) {
-            return new TimeSpendResult(false, cost, previousTime, previousTime, false);
+        if (cost > validatedCurrentTime) {
+            return new TimeSpendResult(
+                    false,
+                    cost,
+                    validatedCurrentTime,
+                    validatedCurrentTime,
+                    false);
         }
 
-        remainingTime = previousTime - cost;
-        boolean zeroEventTriggered = previousTime > 0 && remainingTime == 0;
+        int remainingTime = validatedCurrentTime - cost;
+        boolean zeroEventTriggered = validatedCurrentTime > 0 && remainingTime == 0;
         return new TimeSpendResult(
                 true,
                 cost,
-                previousTime,
+                validatedCurrentTime,
                 remainingTime,
                 zeroEventTriggered);
+    }
+
+    private static int requireCurrentTime(int currentTime) {
+        if (currentTime < MIN_CURRENT_TIME || currentTime > MAX_CURRENT_TIME) {
+            throw new IllegalArgumentException(
+                    "currentTime must be in [" + MIN_CURRENT_TIME + ", " + MAX_CURRENT_TIME
+                            + "], got: " + currentTime);
+        }
+        return currentTime;
     }
 }

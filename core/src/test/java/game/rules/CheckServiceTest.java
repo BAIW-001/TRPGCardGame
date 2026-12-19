@@ -149,4 +149,114 @@ class CheckServiceTest {
         assertEquals("学识", Ability.KNOWLEDGE.getDisplayName());
         assertEquals("机械", Ability.MECHANICS.getDisplayName());
     }
+
+    @Test
+    void invalidAbilityDoesNotConsumeDiceRoll() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckService service = new CheckService(dice);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.roll(null, 10, 10, 0));
+
+        assertTrue(error.getMessage().contains("ability"));
+        assertEquals(0, dice.getCalls());
+    }
+
+    @Test
+    void invalidAttributeDoesNotConsumeDiceRoll() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckService service = new CheckService(dice);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.roll(Ability.PERCEPTION, 0, 10, 0));
+
+        assertTrue(error.getMessage().contains("attributeValue"));
+        assertEquals(0, dice.getCalls());
+    }
+
+    @Test
+    void invalidDifficultyClassDoesNotConsumeDiceRoll() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckService service = new CheckService(dice);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.roll(Ability.PERCEPTION, 10, 0, 0));
+
+        assertTrue(error.getMessage().contains("difficultyClass"));
+        assertEquals(0, dice.getCalls());
+    }
+
+    @Test
+    void totalRangeOverflowDoesNotConsumeDiceRoll() {
+        CountingDiceRoller positiveDice = new CountingDiceRoller(10);
+        CountingDiceRoller negativeDice = new CountingDiceRoller(10);
+
+        IllegalArgumentException positiveError = assertThrows(IllegalArgumentException.class,
+                () -> new CheckService(positiveDice)
+                        .roll(Ability.PERCEPTION, 10, 10, Integer.MAX_VALUE));
+        IllegalArgumentException negativeError = assertThrows(IllegalArgumentException.class,
+                () -> new CheckService(negativeDice)
+                        .roll(Ability.PERCEPTION, 1, 10, Integer.MIN_VALUE));
+
+        assertTrue(positiveError.getMessage().contains("int range"));
+        assertTrue(negativeError.getMessage().contains("int range"));
+        assertEquals(0, positiveDice.getCalls());
+        assertEquals(0, negativeDice.getCalls());
+    }
+
+    @Test
+    void validRollConsumesExactlyOneDiceRollAndKeepsResults() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckResult result = new CheckService(dice).roll(Ability.PERCEPTION, 14, 10, 0);
+
+        assertEquals(1, dice.getCalls());
+        assertEquals(10, result.getD20());
+        assertEquals(2, result.getAbilityModifier());
+        assertEquals(12, result.getTotal());
+        assertTrue(result.isSuccess());
+    }
+
+    @Test
+    void validNegativeBonusConsumesOneRollAndKeepsResults() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckResult result = new CheckService(dice).roll(Ability.PERSUASION, 12, 9, -2);
+
+        assertEquals(1, dice.getCalls());
+        assertEquals(1, result.getAbilityModifier());
+        assertEquals(-2, result.getBonus());
+        assertEquals(9, result.getTotal());
+        assertTrue(result.isSuccess());
+    }
+
+    @Test
+    void validPositiveBonusConsumesOneRollAndKeepsResults() {
+        CountingDiceRoller dice = new CountingDiceRoller(10);
+        CheckResult result = new CheckService(dice).roll(Ability.MECHANICS, 10, 12, 2);
+
+        assertEquals(1, dice.getCalls());
+        assertEquals(0, result.getAbilityModifier());
+        assertEquals(2, result.getBonus());
+        assertEquals(12, result.getTotal());
+        assertTrue(result.isSuccess());
+    }
+
+    private static final class CountingDiceRoller implements DiceRoller {
+
+        private final int value;
+        private int calls;
+
+        private CountingDiceRoller(int value) {
+            this.value = value;
+        }
+
+        @Override
+        public int rollD20() {
+            calls++;
+            return value;
+        }
+
+        private int getCalls() {
+            return calls;
+        }
+    }
 }
